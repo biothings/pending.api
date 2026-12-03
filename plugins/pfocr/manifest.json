@@ -2,9 +2,9 @@
     "version": "0.2",
     "dumper": {
         "data_url": [
-            "https://raw.githubusercontent.com/AlexanderPico/pfocr-files/main/bte_chemicals_diseases_genes_all.ndjson",
-            "https://raw.githubusercontent.com/AlexanderPico/pfocr-files/main/bte_chemicals_diseases_genes_strict.ndjson",
-            "https://raw.githubusercontent.com/AlexanderPico/pfocr-files/main/bte_chemicals_diseases_genes_synonyms.ndjson"
+            "https://raw.githubusercontent.com/wikipathways/pfocr-files/main/bte_chemicals_diseases_genes_all.ndjson",
+            "https://raw.githubusercontent.com/wikipathways/pfocr-files/main/bte_chemicals_diseases_genes_strict.ndjson",
+            "https://raw.githubusercontent.com/wikipathways/pfocr-files/main/bte_chemicals_diseases_genes_synonyms.ndjson"
         ],
         "uncompress": false,
         "release": "version:get_release",
