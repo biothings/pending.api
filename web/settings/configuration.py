@@ -21,13 +21,14 @@ class PendingAPIConfigModule(ConfigModule):
     def __init__(
         self, config=None, parent=None, validators: tuple = (), *, alt_es_apis: Collection[str] = (), **kwargs
     ):
+        """Initialize API settings and apply alternate Elasticsearch routing."""
         super().__init__(config=config, parent=parent, validators=validators)
         if getattr(config, "API_PREFIX", None) in alt_es_apis:
             alt_es_host = getattr(config, "ES_HOST", default.ES_HOST)
             if os.getenv("PENDING_API_ENV") != "dev":
                 alt_es_host = os.getenv("ALT_ES_HOST") or alt_es_host
             if alt_es_host != self.ES_HOST:
-                self.ES_HOST = alt_es_host
+                self._override.ES_HOST = alt_es_host
         self.module = config
         self.validators = validators
         self._valid_webapi = None
