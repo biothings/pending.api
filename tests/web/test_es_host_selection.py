@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 from types import ModuleType
 
@@ -72,6 +73,18 @@ def test_selects_host_with_the_same_index(
     assert config.ES_HOST == expected_host
     assert config.ES_INDEX == expected_index
     assert config.ES_INDICES == {doc_type: expected_index}
+
+
+def test_loads_hpo_file_without_importing_config_package(monkeypatch):
+    """Load HPO routing without initializing the other API configurations."""
+    monkeypatch.setitem(sys.modules, "config_web", None)
+    monkeypatch.delenv("PENDING_API_ENV", raising=False)
+    monkeypatch.setenv("ES_HOST", SHARED_HOST)
+    monkeypatch.setenv("ALT_ES_HOST", ALTERNATE_HOST)
+
+    config = load_configuration(str(CONFIG_DIR / "hpo.py"))
+
+    assert config.ES_HOST == ALTERNATE_HOST
 
 
 @pytest.mark.parametrize("allowed_apis, expected_host", [(["hpo"], ALTERNATE_HOST), ([], SHARED_HOST)])
