@@ -51,6 +51,9 @@ containers:
       OPENTELEMETRY_JAEGER_HOST: localhost
       OPENTELEMETRY_JAEGER_PORT: 6831
   es_host: ES_HOST_VALUE
+  # In-cluster address of the CoCoES Elasticsearch; reachable from pods in the same EKS cluster.
+  # Can be overridden (or set to "" to omit ALT_ES_HOST) from the environment values file.
+  ALT_ES_HOST: http://elasticsearch.es-core-components.svc.cluster.local:9200
 
   caddy:
     name: pending-api-caddy

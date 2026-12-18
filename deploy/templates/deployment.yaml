@@ -65,6 +65,10 @@ spec:
           env:
             - name: ES_HOST
               value: {{ .Values.containers.es_host }}
+            {{- if .Values.containers.ALT_ES_HOST }}
+            - name: ALT_ES_HOST
+              value: {{ .Values.containers.ALT_ES_HOST | quote }}
+            {{- end }}
             - name: OPENTELEMETRY_ENABLED
               value: "{{ .Values.containers.python.env.OPENTELEMETRY_ENABLED_VALUE | default "False"}}"
             - name: OPENTELEMETRY_SERVICE_NAME
