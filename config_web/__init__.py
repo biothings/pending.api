@@ -1,12 +1,14 @@
 from biothings.web.settings.default import APP_LIST
 
-from web.settings.es_routing import USE_ALT_ES_HOST as USE_ALT_ES_HOST
+from web.settings.es_routing import DEFAULT_ALT_ES_APIS
 
 # Default Opentelemetry Settings
 OPENTELEMETRY_ENABLED = "False"
 OPENTELEMETRY_SERVICE_NAME = "Service Provider"
 OPENTELEMETRY_JAEGER_HOST = "http://localhost"
 OPENTELEMETRY_JAEGER_PORT = 4318
+
+USE_ALT_ES_HOST = DEFAULT_ALT_ES_APIS
 
 from . import agr
 from . import annotator_extra

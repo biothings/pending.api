@@ -9,7 +9,7 @@ from typing import Union
 from biothings.web.settings import default
 from biothings.web.settings.configs import load_module, ConfigModule, ConfigPackage
 
-from web.settings.es_routing import USE_ALT_ES_HOST
+from web.settings.es_routing import DEFAULT_ALT_ES_APIS
 from web.settings.validators import PendingWebApiValidator
 
 logger = logging.getLogger(__name__)
@@ -92,7 +92,7 @@ def load_configuration(config_module: str = None) -> Union[ConfigPackage, Pendin
     config_package = sys.modules.get(config_module.__package__)
     config_file = getattr(config_module, "__file__", None)
     if config_package is None and config_file and Path(config_file).resolve().parent == CONFIG_WEB_DIR:
-        alt_es_apis = getattr(sys.modules.get("config_web"), "USE_ALT_ES_HOST", USE_ALT_ES_HOST)
+        alt_es_apis = getattr(sys.modules.get("config_web"), "USE_ALT_ES_HOST", DEFAULT_ALT_ES_APIS)
     else:
         alt_es_apis = getattr(config_package, "USE_ALT_ES_HOST", ())
     return PendingAPIConfigModule(config=config_module, validators=validators, alt_es_apis=alt_es_apis)
