@@ -1,19 +1,33 @@
 import logging
+import os
+import sys
 import types
+from collections.abc import Collection
+from pathlib import Path
 from typing import Union
 
+from biothings.web.settings import default
 from biothings.web.settings.configs import load_module, ConfigModule, ConfigPackage
 
 from web.settings.validators import PendingWebApiValidator
 
 logger = logging.getLogger(__name__)
+CONFIG_WEB_DIR = Path(__file__).resolve().parents[2] / "config_web"
 
 
 class PendingAPIConfigModule(ConfigModule):
     override_mapping = None
 
-    def __init__(self, config=None, parent=None, validators: tuple = (), **kwargs):
+    def __init__(
+        self, config=None, parent=None, validators: tuple = (), *, alt_es_apis: Collection[str] = (), **kwargs
+    ):
         super().__init__(config=config, parent=parent, validators=validators)
+        if getattr(config, "API_PREFIX", None) in alt_es_apis:
+            alt_es_host = getattr(config, "ES_HOST", default.ES_HOST)
+            if os.getenv("PENDING_API_ENV") != "dev":
+                alt_es_host = os.getenv("ALT_ES_HOST") or alt_es_host
+            if alt_es_host != self.ES_HOST:
+                self.ES_HOST = alt_es_host
         self.module = config
         self.validators = validators
         self._valid_webapi = None
@@ -60,15 +74,22 @@ def load_configuration(config_module: str = None) -> Union[ConfigPackage, Pendin
         module_attributes = [attr for attr in attributes if isinstance(attr, types.ModuleType)]
 
         root_module = PendingAPIConfigModule(config_module)
+        alt_es_apis = getattr(config_module, "USE_ALT_ES_HOST", ())
         package_modules = []
         for module in module_attributes:
-            config_module_instance = PendingAPIConfigModule(config=module, parent=config_module, validators=validators)
+            config_module_instance = PendingAPIConfigModule(
+                config=module, parent=config_module, validators=validators, alt_es_apis=alt_es_apis
+            )
             if config_module_instance.valid_webapi:
                 package_modules.append(config_module_instance)
 
         configuration_package = ConfigPackage(root_module, package_modules)
 
         return configuration_package
-    elif not config_module.__package__ == config_module.__name__:
-        singular_config_module = PendingAPIConfigModule(config=config_module, validators=validators)
-        return singular_config_module
+
+    config_package = sys.modules.get(config_module.__package__)
+    config_file = getattr(config_module, "__file__", None)
+    if config_package is None and config_file and Path(config_file).resolve().parent == CONFIG_WEB_DIR:
+        config_package = load_module("config_web")
+    alt_es_apis = getattr(config_package, "USE_ALT_ES_HOST", ())
+    return PendingAPIConfigModule(config=config_module, validators=validators, alt_es_apis=alt_es_apis)

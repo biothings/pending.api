@@ -1,5 +1,13 @@
 from biothings.web.settings.default import APP_LIST
 
+# Default Opentelemetry Settings
+OPENTELEMETRY_ENABLED = "False"
+OPENTELEMETRY_SERVICE_NAME = "Service Provider"
+OPENTELEMETRY_JAEGER_HOST = "http://localhost"
+OPENTELEMETRY_JAEGER_PORT = 4318
+
+USE_ALT_ES_HOST = ["ncit", "hpo", "annotator_extra"]
+
 from . import agr
 from . import annotator_extra
 from . import biggim  # use plugin "biggim_kp"
@@ -92,9 +100,3 @@ from . import upheno_ontology
 
 
 APP_LIST += [(r"/{pre}/{ver}/metadata/?", "web.handlers.metadata.PendingMetadataSourceHandler")]
-
-# Default Opentelemetry Settings
-OPENTELEMETRY_ENABLED = "False"
-OPENTELEMETRY_SERVICE_NAME = "Service Provider"
-OPENTELEMETRY_JAEGER_HOST = "http://localhost"
-OPENTELEMETRY_JAEGER_PORT = 4318
